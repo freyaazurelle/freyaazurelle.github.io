@@ -1,0 +1,80 @@
+:root {
+  --bg: #111111;
+  --surface: #1c1c1c;
+  --border: #2e2e2e;
+  --text: #e5e5e5;
+  --muted: #8c8c8c;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: "Times New Roman", Times, serif;
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+.container {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem;
+}
+
+.tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 2rem;
+}
+
+.tab {
+  appearance: none;
+  background-color: transparent;
+  color: var(--muted);
+  border: none;
+  margin: 0;
+  padding: 0.5rem 1.25rem;
+  font: inherit;
+  cursor: pointer;
+}
+
+.tab:hover {
+  color: var(--text);
+}
+
+.tab[aria-selected="true"] {
+  background-color: var(--surface);
+  color: var(--text);
+}
+
+.tab:focus-visible {
+  outline: 1px solid var(--text);
+  outline-offset: -1px;
+}
+
+.panel[hidden] {
+  display: none;
+}
+
+h1 {
+  margin: 0 0 1rem 0;
+  font-size: 1.5rem;
+  font-weight: normal;
+}
+
+p {
+  margin: 0 0 1rem 0;
+}
+
+a {
+  color: var(--text);
+  text-decoration: none;
+}
