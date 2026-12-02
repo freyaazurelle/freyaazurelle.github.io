@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>freyaazurelle</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Aleo:ital,wght@0,400..700;1,400..700&display=swap"
+    rel="stylesheet"
+  >
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <nav class="tabs" role="tablist" aria-label="Site sections">
+        <button
+          class="tab"
+          type="button"
+          role="tab"
+          id="tab-about"
+          aria-controls="panel-about"
+          aria-selected="true"
+          data-tab="about"
+        >About</button>
+        <button
+          class="tab"
+          type="button"
+          role="tab"
+          id="tab-blog"
+          aria-controls="panel-blog"
+          aria-selected="false"
+          tabindex="-1"
+          data-tab="blog"
+        >Blog</button>
+        <button
+          class="tab"
+          type="button"
+          role="tab"
+          id="tab-portfolio"
+          aria-controls="panel-portfolio"
+          aria-selected="false"
+          tabindex="-1"
+          data-tab="portfolio"
+        >Portfolio</button>
+      </nav>
+    </header>
+
+    <main>
+      <section
+        class="panel"
+        id="panel-about"
+        role="tabpanel"
+        aria-labelledby="tab-about"
+      >
+        <div class="profile-header">
+          <img class="profile-avatar" src="avatar.png" alt="Umay">
+          <div class="profile-title">
+            <h1 class="profile-name">Umay</h1>
+            <span class="profile-handle">freyaazurelle</span>
+          </div>
+        </div>
+        <p>2D artist looking to study paleontology and currently studying fine arts, with an aim in paleoart as a career.</p>
+        <p class="note-box">The avatar displayed is a photo of Kubile Mei Mei the cat, not to be confused with Tole Tole Mei Mei.</p>
+      </section>
+
+      <section
+        class="panel"
+        id="panel-blog"
+        role="tabpanel"
+        aria-labelledby="tab-blog"
+        hidden
+      >
+        <div class="blog-list">
+          <article class="blog-post">
+            <button
+              class="post-toggle"
+              type="button"
+              aria-expanded="false"
+              aria-controls="post-consciousness"
+            >
+              <span class="post-heading">
+                <span class="post-title">Consciousness, Biological Life, and Mechanical / Mathematical Models of It</span>
+                <time class="post-date" datetime="2026-12-03">3/12/26</time>
+              </span>
+              <span class="post-indicator" aria-hidden="true"></span>
+            </button>
+            <div class="post-body" id="post-consciousness">
+              <div class="post-content">
+                <div class="post-inner">
+                  <p>I believe life isn't limited to biological entities. Something mechanical or mathematical can be alive for me too. That's why artificial attempts at creating life aren't any different from real life once they reach a point where I can't tell they're unconscious.</p>
+                  <p>Consciousness is a human concept, not an objective thing. Like energy. Energy isn't a material that floats around and takes up space in the universe, and neither is consciousness. I define consciousness as my own perception of reality. I can only observe it in myself, and I decide if something else is conscious by comparing its outside behavior to mine. If it's close enough, like other people and certain animals, I write it off as conscious.</p>
+                  <p>Realistically, though, it means nothing, because whether something is conscious or not isn't an objective truth. For me, nothing differentiates a fly from a human being in terms of being alive. Something smarter isn't more conscious or more alive.</p>
+                  <p>If something mimics consciousness well enough, it's conscious. That's what everybody subconsciously (ironic) thinks anyway, because there is no objective way of measuring or observing consciousness in other people. If something mimics feelings, thoughts, and being alive just as well as something that "actually" experiences them, there is no difference between the two if I can't tell them apart. None of those factors are objective.</p>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+        <p class="note-box">More blog posts will be coming.</p>
+      </section>
+
+      <section
+        class="panel"
+        id="panel-portfolio"
+        role="tabpanel"
+        aria-labelledby="tab-portfolio"
+        hidden
+      >
+        <h1>Portfolio</h1>
+        <p class="note-box">Work in progress.</p>
+      </section>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
