@@ -10,6 +10,50 @@
   const prefersReducedMotion = () =>
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  const bounceAnims = new WeakMap();
+
+  function bounceElement(
+    el,
+    {
+      squashX = 1.045,
+      squashY = 0.94,
+      stretchX = 0.985,
+      stretchY = 1.025,
+      duration = 440,
+    } = {}
+  ) {
+    if (!el || prefersReducedMotion()) return;
+    const existing = bounceAnims.get(el);
+    if (existing) {
+      existing.cancel();
+    }
+
+    const anim = el.animate(
+      [
+        { transform: 'scale(1, 1)', offset: 0, easing: 'cubic-bezier(0.25, 0.8, 0.4, 1)' },
+        {
+          transform: `scale(${squashX}, ${squashY})`,
+          offset: 0.28,
+          easing: 'cubic-bezier(0.42, 0, 0.58, 1)',
+        },
+        {
+          transform: `scale(${stretchX}, ${stretchY})`,
+          offset: 0.64,
+          easing: 'cubic-bezier(0.35, 0, 0.45, 1)',
+        },
+        { transform: 'scale(1, 1)', offset: 1 },
+      ],
+      { duration }
+    );
+
+    bounceAnims.set(el, anim);
+    anim.onfinish = () => {
+      if (bounceAnims.get(el) === anim) {
+        bounceAnims.delete(el);
+      }
+    };
+  }
+
   let activeTransitionHandler = null;
   let activeIndicatorAnim = null;
   let currentActiveTab = null;
@@ -365,8 +409,192 @@
     });
   });
 
-  const syncFromUrl = (animate) =>
+  // Profile picture lightbox with unified FLIP spring open + ease-out close
+  const avatarTrigger = document.getElementById('avatar-trigger');
+  const avatarImg = avatarTrigger ? avatarTrigger.querySelector('.profile-avatar') : null;
+  const avatarLightbox = document.getElementById('avatar-lightbox');
+  const avatarBackdrop = document.getElementById('avatar-lightbox-backdrop');
+  const avatarCard = document.getElementById('avatar-lightbox-card');
+  const avatarClose = document.getElementById('avatar-lightbox-close');
+
+  let closeAvatarLightbox = () => {};
+
+  if (
+    avatarTrigger &&
+    avatarImg &&
+    avatarLightbox &&
+    avatarBackdrop &&
+    avatarCard &&
+    avatarClose
+  ) {
+    let lightboxOpen = false;
+    let lightboxAnim = null;
+
+    function getNumericRadius(el, fallback) {
+      const value = parseFloat(getComputedStyle(el).borderTopLeftRadius);
+      return Number.isFinite(value) ? value : fallback;
+    }
+
+    function cancelLightboxAnim() {
+      if (lightboxAnim) {
+        lightboxAnim.onfinish = null;
+        lightboxAnim.cancel();
+        lightboxAnim = null;
+      }
+    }
+
+    function finishCloseLightbox(restoreFocus) {
+      cancelLightboxAnim();
+      avatarLightbox.hidden = true;
+      avatarLightbox.classList.remove('is-backdrop-visible', 'is-close-visible');
+      avatarTrigger.classList.remove('is-expanded');
+      if (restoreFocus && !avatarTrigger.closest('[hidden]')) {
+        avatarTrigger.focus({ preventScroll: true });
+      }
+    }
+
+    function openAvatarLightbox() {
+      if (lightboxOpen) return;
+      lightboxOpen = true;
+      cancelLightboxAnim();
+
+      const fromRect = avatarImg.getBoundingClientRect();
+      const fromRadius = getNumericRadius(avatarImg, 13.5);
+
+      avatarLightbox.classList.remove('is-backdrop-visible', 'is-close-visible');
+      avatarLightbox.hidden = false;
+      avatarTrigger.classList.add('is-expanded');
+
+      const toRect = avatarCard.getBoundingClientRect();
+      const toRadius = getNumericRadius(avatarCard, 36);
+
+      if (prefersReducedMotion() || fromRect.width <= 0 || toRect.width <= 0) {
+        avatarLightbox.classList.add('is-backdrop-visible', 'is-close-visible');
+        avatarClose.focus({ preventScroll: true });
+        return;
+      }
+
+      const dx = fromRect.left + fromRect.width / 2 - (toRect.left + toRect.width / 2);
+      const dy = fromRect.top + fromRect.height / 2 - (toRect.top + toRect.height / 2);
+      const scale = fromRect.width / toRect.width;
+      const startRadius = fromRadius / scale;
+
+      void avatarLightbox.offsetHeight;
+      avatarLightbox.classList.add('is-backdrop-visible');
+
+      const anim = avatarCard.animate(
+        [
+          {
+            transform: `translate(${dx}px, ${dy}px) scale(${scale})`,
+            borderRadius: `${startRadius}px`,
+          },
+          {
+            transform: 'translate(0px, 0px) scale(1)',
+            borderRadius: `${toRadius}px`,
+          },
+        ],
+        {
+          duration: 440,
+          easing: 'cubic-bezier(0.18, 1.32, 0.34, 1)',
+        }
+      );
+
+      lightboxAnim = anim;
+      anim.onfinish = () => {
+        if (lightboxAnim !== anim) return;
+        lightboxAnim = null;
+        if (lightboxOpen) {
+          avatarLightbox.classList.add('is-close-visible');
+          avatarClose.focus({ preventScroll: true });
+        }
+      };
+    }
+
+    closeAvatarLightbox = ({ restoreFocus = true } = {}) => {
+      if (!lightboxOpen) return;
+      lightboxOpen = false;
+
+      const liveRect = avatarCard.getBoundingClientRect();
+      const liveRadius = getNumericRadius(avatarCard, 36);
+      cancelLightboxAnim();
+
+      avatarLightbox.classList.remove('is-close-visible', 'is-backdrop-visible');
+
+      const baseRect = avatarCard.getBoundingClientRect();
+      const targetRect = avatarImg.getBoundingClientRect();
+      const targetRadius = getNumericRadius(avatarImg, 13.5);
+
+      if (prefersReducedMotion() || targetRect.width <= 0 || baseRect.width <= 0) {
+        finishCloseLightbox(restoreFocus);
+        return;
+      }
+
+      const startDx =
+        liveRect.left + liveRect.width / 2 - (baseRect.left + baseRect.width / 2);
+      const startDy =
+        liveRect.top + liveRect.height / 2 - (baseRect.top + baseRect.height / 2);
+      const startScale = liveRect.width / baseRect.width;
+
+      const endDx =
+        targetRect.left + targetRect.width / 2 - (baseRect.left + baseRect.width / 2);
+      const endDy =
+        targetRect.top + targetRect.height / 2 - (baseRect.top + baseRect.height / 2);
+      const endScale = targetRect.width / baseRect.width;
+      const endRadius = targetRadius / endScale;
+
+      const anim = avatarCard.animate(
+        [
+          {
+            transform: `translate(${startDx}px, ${startDy}px) scale(${startScale})`,
+            borderRadius: `${liveRadius}px`,
+          },
+          {
+            transform: `translate(${endDx}px, ${endDy}px) scale(${endScale})`,
+            borderRadius: `${endRadius}px`,
+          },
+        ],
+        {
+          duration: 340,
+          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+          fill: 'forwards',
+        }
+      );
+
+      lightboxAnim = anim;
+      anim.onfinish = () => {
+        if (lightboxAnim !== anim) return;
+        finishCloseLightbox(restoreFocus);
+      };
+    };
+
+    avatarTrigger.addEventListener('click', () => {
+      openAvatarLightbox();
+    });
+
+    avatarClose.addEventListener('click', () => {
+      closeAvatarLightbox({ restoreFocus: true });
+    });
+
+    avatarBackdrop.addEventListener('click', () => {
+      closeAvatarLightbox({ restoreFocus: false });
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (!lightboxOpen) return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeAvatarLightbox({ restoreFocus: true });
+      } else if (event.key === 'Tab') {
+        event.preventDefault();
+        avatarClose.focus({ preventScroll: true });
+      }
+    });
+  }
+
+  const syncFromUrl = (animate) => {
+    closeAvatarLightbox({ restoreFocus: false });
     activateTab(getTabFromHash(), { updateHash: false, animate });
+  };
 
   window.addEventListener('hashchange', () => syncFromUrl(true));
   window.addEventListener('popstate', () => syncFromUrl(true));
@@ -374,10 +602,11 @@
   syncFromUrl(false);
 
   // Background terracotta gas-lamp metaballs (compact-support Wyvill kernel)
+  const lampLayer = document.getElementById('lamp-layer');
   const lampCanvas = document.getElementById('lamp-bg');
   const lampToggle = document.getElementById('lamp-toggle');
 
-  if (lampCanvas && lampToggle) {
+  if (lampLayer && lampCanvas && lampToggle) {
     const ctx = lampCanvas.getContext('2d');
     const STORAGE_KEY = 'lamp-enabled';
 
@@ -417,6 +646,7 @@
     let rafId = null;
     let lastTime = 0;
     let elapsed = 0;
+    let lampFadeTimer = null;
 
     const INFLUENCE_MULT = 2.5;
 
@@ -570,7 +800,7 @@
     }
 
     function stepLamp(now) {
-      if (!lampEnabled || document.hidden) {
+      if (document.hidden || (!lampEnabled && lampFadeTimer === null)) {
         rafId = null;
         return;
       }
@@ -582,7 +812,7 @@
     }
 
     function startLamp() {
-      if (rafId !== null || !lampEnabled || document.hidden) return;
+      if (rafId !== null || document.hidden) return;
       lastTime = 0;
       rafId = requestAnimationFrame(stepLamp);
     }
@@ -604,11 +834,17 @@
       // Ignore storage errors
     }
 
-    function applyLampState(enabled) {
+    function clearLampFadeTimer() {
+      if (lampFadeTimer !== null) {
+        window.clearTimeout(lampFadeTimer);
+        lampFadeTimer = null;
+      }
+    }
+
+    function applyLampState(enabled, { animate = true } = {}) {
       lampEnabled = enabled;
       lampToggle.setAttribute('aria-pressed', String(enabled));
-      lampCanvas.classList.toggle('is-hidden', !enabled);
-      document.body.classList.toggle('lamp-off', !enabled);
+      clearLampFadeTimer();
 
       try {
         localStorage.setItem(STORAGE_KEY, String(enabled));
@@ -616,19 +852,42 @@
         // Ignore storage errors
       }
 
+      const useTransition = animate && !prefersReducedMotion();
+
+      if (!useTransition) {
+        lampLayer.classList.add('no-transition');
+        lampLayer.classList.toggle('is-off', !enabled);
+        void lampLayer.offsetHeight;
+        lampLayer.classList.remove('no-transition');
+        if (enabled) {
+          startLamp();
+        } else {
+          stopLamp();
+        }
+        return;
+      }
+
       if (enabled) {
         startLamp();
+        lampLayer.classList.remove('is-off');
       } else {
-        stopLamp();
+        lampLayer.classList.add('is-off');
+        lampFadeTimer = window.setTimeout(() => {
+          lampFadeTimer = null;
+          if (!lampEnabled) {
+            stopLamp();
+          }
+        }, 780);
       }
     }
 
     resizeLamp();
     renderLamp(0);
-    applyLampState(lampEnabled);
+    applyLampState(lampEnabled, { animate: false });
 
     lampToggle.addEventListener('click', () => {
-      applyLampState(!lampEnabled);
+      bounceElement(lampToggle);
+      applyLampState(!lampEnabled, { animate: true });
     });
 
     window.addEventListener('resize', () => {

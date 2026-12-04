@@ -10,20 +10,29 @@
     href="https://fonts.googleapis.com/css2?family=Aleo:ital,wght@0,400..700;1,400..700&display=swap"
     rel="stylesheet"
   >
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=toggle_off"
+  >
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <canvas class="lamp-bg" id="lamp-bg" aria-hidden="true"></canvas>
+  <div class="lamp-layer" id="lamp-layer" aria-hidden="true">
+    <div class="lamp-glow"></div>
+    <canvas class="lamp-bg" id="lamp-bg"></canvas>
+  </div>
 
   <button
     class="lamp-toggle"
     type="button"
     id="lamp-toggle"
     aria-pressed="true"
-    aria-label="Toggle background lamp"
+    aria-label="Toggle background"
   >
-    <span class="lamp-dot" aria-hidden="true"></span>
-    <span>Lamp</span>
+    <svg class="lamp-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="currentColor" aria-hidden="true">
+      <path d="M2.75,20Q2.18,20 1.9,19.52T1.88,18.55L4.6,13.1q0.25-0.5 0.71-0.8T6.35,12q0.6,0 1.1,0.31T8.18,13.2l0.67,1.65Q8.9,15 9.08,14.99q0.17-0.01 0.22-0.16l2.15-7.18q0.35-1.2 1.34-1.93T15.03,5q1.22,0 2.19,0.71q0.96,0.71 1.34,1.86l3.88,11.1q0.18,0.5-0.14,0.91T21.48,20H2.75ZM6,10Q4.75,10 3.88,9.11Q3,8.23 3,7Q3,5.75 3.88,4.88T6,4T8.13,4.88T9,7Q9,8.23 8.13,9.11T6,10Z"/>
+    </svg>
+    <span>Background</span>
   </button>
 
   <div class="page">
@@ -71,7 +80,16 @@
           aria-labelledby="tab-about"
         >
           <div class="profile-header">
-            <img class="profile-avatar" src="avatar.png" alt="Umay">
+            <button
+              class="avatar-trigger"
+              type="button"
+              id="avatar-trigger"
+              aria-label="Expand profile picture"
+              aria-haspopup="dialog"
+              data-tooltip="click to expand"
+            >
+              <img class="profile-avatar" src="avatar.png" alt="Umay">
+            </button>
             <div class="profile-title">
               <h1 class="profile-name">Umay</h1>
               <span class="profile-handle">freyaazurelle</span>
@@ -100,7 +118,14 @@
                   <span class="post-title">Consciousness, Biological Life, and Mechanical / Mathematical Models of It</span>
                   <time class="post-date" datetime="2026-12-03">3/12/26</time>
                 </span>
-                <span class="post-indicator" aria-hidden="true"></span>
+                <span class="post-indicator" aria-hidden="true">
+                  <svg class="post-icon icon-collapsed" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="currentColor">
+                    <path d="M12,10.8L8.1,14.7q-0.27,0.28-0.7,0.28T6.7,14.7T6.43,14T6.7,13.3l4.6-4.6Q11.6,8.4 12,8.4t0.7,0.3l4.6,4.6q0.27,0.28 0.27,0.7T17.3,14.7t-0.7,0.28T15.9,14.7L12,10.8Z"/>
+                  </svg>
+                  <svg class="post-icon icon-open" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="currentColor">
+                    <path d="M11.63,14.91q-0.17-0.06-0.32-0.21L6.7,10.1Q6.43,9.82 6.43,9.4q0-0.42 0.27-0.7T7.4,8.42T8.1,8.7L12,12.6l3.9-3.9q0.28-0.28 0.7-0.28T17.3,8.7t0.27,0.7T17.3,10.1l-4.6,4.6q-0.15,0.15-0.33,0.21T12,14.98t-0.38-0.06Z"/>
+                  </svg>
+                </span>
               </button>
               <div class="post-body" id="post-consciousness">
                 <div class="post-content">
@@ -134,6 +159,30 @@
       <p class="footer-copyright">&copy; 2026 freyaazurelle. All rights reserved.</p>
       <p class="footer-notice">Images in portfolio not for unauthorized use of any kind.</p>
     </footer>
+  </div>
+
+  <div
+    class="avatar-lightbox"
+    id="avatar-lightbox"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Expanded profile picture"
+    hidden
+  >
+    <div class="avatar-lightbox-backdrop" id="avatar-lightbox-backdrop"></div>
+    <div class="avatar-lightbox-card" id="avatar-lightbox-card">
+      <img class="avatar-lightbox-img" src="avatar.png" alt="Umay">
+      <button
+        class="avatar-lightbox-close"
+        id="avatar-lightbox-close"
+        type="button"
+        aria-label="Close expanded profile picture"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="currentColor" aria-hidden="true">
+          <path d="M12,13.4L7.1,18.3q-0.28,0.27-0.7,0.27T5.7,18.3q-0.27-0.28-0.27-0.7T5.7,16.9L10.6,12L5.7,7.1Q5.43,6.82 5.43,6.4T5.7,5.7T6.4,5.43T7.1,5.7L12,10.6l4.9-4.9q0.27-0.27 0.7-0.27T18.3,5.7t0.27,0.7T18.3,7.1L13.4,12l4.9,4.9q0.27,0.28 0.27,0.7q0,0.42-0.27,0.7t-0.7,0.27T16.9,18.3L12,13.4Z"/>
+        </svg>
+      </button>
+    </div>
   </div>
 
   <script src="script.js"></script>
